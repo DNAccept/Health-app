@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // User data namespace strictly scoped to authenticated user ID
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      match /readings/{readingId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      match /calibrations/{calibrationId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      match /insights/{insightId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow write: if false; // Only Cloud Functions can compute & write insights
+      }
+    }
+  }
+}
